@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexux App</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:#000;
+color:white;
+overflow:hidden;
+}
+
+#installScreen{
+width:100%;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+padding:20px;
+text-align:center;
+background:#000;
+}
+
+h1{
+font-size:32px;
+margin-bottom:10px;
+}
+
+p{
+opacity:.8;
+}
+
+#installBtn{
+margin-top:20px;
+padding:15px 30px;
+border:none;
+border-radius:15px;
+font-size:18px;
+background:#00ff99;
+font-weight:bold;
+cursor:pointer;
+display:none;
+}
+
+#app{
+display:none;
+width:100%;
+height:100vh;
+}
+
+iframe{
+width:100%;
+height:100%;
+border:none;
+}
+</style>
+</head>
+
+<body>
+
+<div id="installScreen">
+<h1>Nexux App</h1>
+<p>Please install this app to continue</p>
+
+<button id="installBtn">
+Install App
+</button>
+</div>
+
+<div id="app">
+<iframe src="https://nexux-chat.vercel.app/"></iframe>
+</div>
+
+<script>
+
+let deferredPrompt;
+const installBtn = document.getElementById("installBtn");
+
+const isStandalone =
+window.matchMedia('(display-mode: standalone)').matches ||
+window.navigator.standalone;
+
+if(isStandalone){
+
+document.getElementById("installScreen").style.display = "none";
+document.getElementById("app").style.display = "block";
+
+}
+
+window.addEventListener('beforeinstallprompt', (e)=>{
+
+e.preventDefault();
+
+deferredPrompt = e;
+
+installBtn.style.display = "block";
+
+});
+
+installBtn.addEventListener('click', async()=>{
+
+if(!deferredPrompt){
+
+alert("Install option not available yet");
+return;
+
+}
+
+deferredPrompt.prompt();
+
+const { outcome } = await deferredPrompt.userChoice;
+
+if(outcome === 'accepted'){
+
+console.log("App Installed");
+
+}
+
+deferredPrompt = null;
+
+});
+
+if('serviceWorker' in navigator){
+navigator.serviceWorker.register('sw.js');
+}
+
+</script>
+
+</body>
+</html>
